@@ -56,12 +56,12 @@ pub fn get_crates(user_id: &str, page_size: usize) -> Vec<Crate> {
 
 struct CrateMD {
     name: String,
-    description: String,
     repository: String,
     name_md: String,
     badge_md: String,
     url_md: String,
     version_md: String,
+    description_md: String,
 }
 
 pub fn get_markdown_report(crates: Vec<Crate>) -> String {
@@ -101,14 +101,15 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
                 let badge_md = format!("[{}-badge]", c.name);
                 let url_md = format!("[{}-url]", c.name);
                 let version_md = format!("[!{}{}]{}", name_md, badge_md, url_md);
+                let description_md = c.description.replace("|", "\\|");
                 let crate_md = CrateMD {
                     name: c.name,
-                    description: c.description,
                     repository: c.repository,
                     name_md,
                     badge_md,
                     url_md,
                     version_md,
+                    description_md,
                 };
                 if crate_md.name_md.len() > name_width {
                     name_width = crate_md.name_md.len();
@@ -116,8 +117,8 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
                 if crate_md.version_md.len() > version_width {
                     version_width = crate_md.version_md.len();
                 }
-                if crate_md.description.len() > description_width {
-                    description_width = crate_md.description.len();
+                if crate_md.description_md.len() > description_width {
+                    description_width = crate_md.description_md.len();
                 }
                 crates_md.push(crate_md);
             }
@@ -137,7 +138,7 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
             for c_md in &crates_md {
                 println!(
                     "| {:name_width$} | {:version_width$} | {:description_width$} |",
-                    c_md.name_md, c_md.version_md, c_md.description
+                    c_md.name_md, c_md.version_md, c_md.description_md
                 );
             }
             println!();

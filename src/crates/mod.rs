@@ -98,7 +98,7 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
             let mut version_width = VERSION_TITLE.len();
             let mut description_width = DESCRIPTION_TITLE.len();
             for c in crates {
-                let name_md = format!("[{}]", c.name);
+                let name_md = format!("[{}]", c.name.replace("-", "\u{2011}"));
                 let badge_md = format!("[{}-badge]", c.name);
                 let url_md = format!("[{}-url]", c.name);
                 let version_md = format!("[!{}{}]{}", name_md, badge_md, url_md);

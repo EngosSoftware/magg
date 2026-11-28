@@ -88,8 +88,9 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
             println!("WARNING: Repository is not on GiHub: {}", repository);
         }
     }
+    println!("# Crates");
     for key in repositories.keys() {
-        println!("\n### {}\n", key);
+        println!("\n## {}\n", key);
         let mut crates_md = vec![];
         if let Some(mut crates) = repositories.get(key).cloned() {
             crates.sort_by_key(|c| c.name.clone());

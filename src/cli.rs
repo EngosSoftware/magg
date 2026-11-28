@@ -4,7 +4,7 @@ use crate::errors::*;
 use crate::licenses::{get_apache_license, get_apache_notice, get_mit_license};
 use crate::project_report::get_project_report;
 use crate::utils::SEPARATOR_LINE;
-use crate::{changelog, crate_list, utils};
+use crate::{changelog, crates, utils};
 use crate::{readme, workflows};
 use antex::{StyledText, Text, auto};
 use clap::{Arg, ArgAction, ArgMatches, Command, command, crate_version};
@@ -407,13 +407,14 @@ pub fn do_action() {
             }
         }
         Action::Crates => {
-            let crates = crate_list::get_crates(&config.crates_io.id);
-            for c in crates {
-                println!(
-                    "{} | v{} | {} | {}",
-                    c.name, c.max_version, c.description, c.repository
-                );
-            }
+            let crates = crates::get_crates(&config.crates_io.id, 100);
+            println!("{}", crates::get_markdown_report(crates));
+            // for c in crates {
+            //     println!(
+            //         "{} | v{} | {} | {}",
+            //         c.name, c.max_version, c.description, c.repository
+            //     );
+            // }
         }
         Action::Nothing => {
             // No action was requested.

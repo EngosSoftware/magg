@@ -2,7 +2,8 @@
 
 use super::{LICENSE_COLOR, Path, Result, Write, utils};
 
-/// Creates a `README.md` file for a crate in ÐecisionToolkit project.
+/// Creates a `README.md` file for a crate in `ÐecisionToolkit` project.
+#[expect(clippy::too_many_lines)]
 pub fn get_readme_for_decision_toolkit_crate(file_name: impl AsRef<Path>) -> Result<String> {
     let mut output = String::new();
     let body = utils::read_file(file_name)?;

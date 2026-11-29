@@ -3,7 +3,7 @@
 //! Generates kind of reasonable changelog based on Git commits between revisions,
 //! GitHub pull requests and GitHub issues belonging to the same milestone.
 
-use crate::errors::*;
+use crate::errors::Result;
 use crate::utils;
 use crate::utils::SEPARATOR_LINE;
 use regex::Regex;
@@ -12,7 +12,7 @@ use std::fmt::Write;
 use std::sync::LazyLock;
 
 /// Pattern for matching pull request numbers with the preceding hash.
-const PULL_REQUEST_NUMBER_PATTERN: &str = r#"#\d+"#;
+const PULL_REQUEST_NUMBER_PATTERN: &str = r"#\d+";
 
 /// Regular expression for matching pull request numbers with the preceding hash.
 pub static RE_PULL_REQUEST_NUMBER: LazyLock<Regex> =
@@ -52,6 +52,7 @@ struct PullRequest {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[allow(clippy::cognitive_complexity)]
 pub fn get_changelog(
     verbose: bool,
     start_revision: &str,
@@ -59,8 +60,8 @@ pub fn get_changelog(
     milestone: &str,
     repository: &str,
     dir: &str,
-    exclude_commit: Vec<String>,
-    exclude_pr: Vec<String>,
+    exclude_commit: &[String],
+    exclude_pr: &[String],
 ) -> Result<String> {
     if verbose {
         println!("\nCOMMANDS");
@@ -109,7 +110,7 @@ pub fn get_changelog(
         println!("{SEPARATOR_LINE}");
     }
     for commit in &commits {
-        for pattern in &exclude_commit {
+        for pattern in exclude_commit {
             if commit.subject.contains(pattern) {
                 if verbose {
                     println!("{} | {} | {}", commit.hash, commit.subject, pattern);
@@ -162,7 +163,7 @@ pub fn get_changelog(
         println!("{SEPARATOR_LINE}");
     }
     for pull_request in &pull_requests {
-        for pattern in &exclude_pr {
+        for pattern in exclude_pr {
             if pull_request.title.contains(pattern) {
                 if verbose {
                     println!(
@@ -230,9 +231,9 @@ pub fn get_changelog(
     Ok(changelog)
 }
 
-fn parse_issues(input: String) -> Result<Vec<Issue>> {
+fn parse_issues(input: &str) -> Result<Vec<Issue>> {
     let mut issues = vec![];
-    let rows = utils::parse_columns(&input, 3)?;
+    let rows = utils::parse_columns(input, 3)?;
     for columns in rows {
         issues.push(Issue {
             number: columns[0].to_string(),
@@ -257,7 +258,7 @@ fn get_issues(verbose: bool, milestone: &str, repository: &str) -> Result<Vec<Is
         r#"--template='{{range .}}{{printf "%v ||| %s ||| %s\n" .number .title .url}}{{end}}'"#,
     ];
     let stdout = utils::execute_command(verbose, "gh", args, ".")?;
-    parse_issues(stdout)
+    parse_issues(&stdout)
 }
 
 fn get_pull_request_commits(verbose: bool, number: &str, repository: &str) -> Result<Vec<Commit>> {
@@ -272,12 +273,12 @@ fn get_pull_request_commits(verbose: bool, number: &str, repository: &str) -> Re
         r#"--jq=.commits[]|"\(.oid) ||| \(.messageHeadline)""#,
     ];
     let stdout = utils::execute_command(verbose, "gh", args, ".")?;
-    parse_commits(stdout)
+    parse_commits(&stdout)
 }
 
-fn parse_pull_requests(verbose: bool, input: String, repository: &str) -> Result<Vec<PullRequest>> {
+fn parse_pull_requests(verbose: bool, input: &str, repository: &str) -> Result<Vec<PullRequest>> {
     let mut pull_requests = vec![];
-    let rows = utils::parse_columns(&input, 3)?;
+    let rows = utils::parse_columns(input, 3)?;
     for columns in rows {
         let number = columns[0].to_string();
         let commits = get_pull_request_commits(verbose, &number, repository)?;
@@ -292,7 +293,7 @@ fn parse_pull_requests(verbose: bool, input: String, repository: &str) -> Result
 }
 
 fn get_pull_requests(verbose: bool, milestone: &str, repository: &str) -> Result<Vec<PullRequest>> {
-    let search = format!(r#"--search=milestone:{milestone}"#);
+    let search = format!("--search=milestone:{milestone}");
     let repo = format!("--repo={repository}");
     let args = &[
         "pr",
@@ -305,12 +306,12 @@ fn get_pull_requests(verbose: bool, milestone: &str, repository: &str) -> Result
         r#"--template='{{range .}}{{printf "%v ||| %s ||| %s\n" .number .title .url}}{{end}}'"#,
     ];
     let stdout = utils::execute_command(verbose, "gh", args, ".")?;
-    parse_pull_requests(verbose, stdout, repository)
+    parse_pull_requests(verbose, &stdout, repository)
 }
 
-fn parse_commits(input: String) -> Result<Vec<Commit>> {
+fn parse_commits(input: &str) -> Result<Vec<Commit>> {
     let mut commits = vec![];
-    let rows = utils::parse_columns(&input, 2)?;
+    let rows = utils::parse_columns(input, 2)?;
     for columns in rows {
         commits.push(Commit {
             hash: columns[0].to_string(),
@@ -329,5 +330,5 @@ fn get_commits(
     let revisions = format!("{start_revision}...{end_revision}");
     let args = &["log", r#"--format="%H ||| %s""#, revisions.as_str(), "--"];
     let stdout = utils::execute_command(verbose, "git", args, dir)?;
-    parse_commits(stdout)
+    parse_commits(&stdout)
 }

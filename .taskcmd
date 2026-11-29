@@ -1,4 +1,5 @@
-.note To use these task definitions, run:
+.note These task definitions require TaskCommander.
+      Install it using cargo:
       `cargo install task-commander`
 
 .vars
@@ -6,13 +7,22 @@
 
 .tasks
 
+  .all
+    .task clean
+    .task build
+    .task clippy
+    .task pedantic
+    .task test
+    .task doc
+    .task cov
+
   .build
     .desc Builds in debug mode
     .cmd cargo {{RUST_TOOLCHAIN}} build
 
   .clean
     .desc Cleans all targets
-    .cmd cargo +stable clean
+    .cmd cargo {{RUST_TOOLCHAIN}} clean
     .cmd rm -rf ./manual/book
 
   .clippy
@@ -21,47 +31,47 @@
 
   .cov
     .desc Generates code coverage report in text format
-    .cmd cargo +stable llvm-cov clean
-    .cmd cargo +stable llvm-cov --no-cfg-coverage
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov clean
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov --no-cfg-coverage
 
   .cov-html
     .desc Generates code coverage report in HTML format
-    .cmd cargo +stable llvm-cov clean
-    .cmd cargo +stable llvm-cov --no-cfg-coverage --html
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov clean
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov --no-cfg-coverage --html
 
   .cov-html-open
     .desc Generates code coverage report in HTML format
-    .cmd cargo +stable llvm-cov clean
-    .cmd cargo +stable llvm-cov --no-cfg-coverage --html --open
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov clean
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov --no-cfg-coverage --html --open
 
   .cov-badge
     .desc Generates the detailed code coverage badge
-    .cmd cargo +stable llvm-cov clean
-    .cmd cargo +stable llvm-cov --no-cfg-coverage --json --summary-only | coverio -c --tag cov-badge
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov clean
+    .cmd cargo {{RUST_TOOLCHAIN}} llvm-cov --no-cfg-coverage --json --summary-only | coverio -c --tag cov-badge
 
   .doc
     .desc Generates documentation
-    .cmd cargo +stable doc
+    .cmd cargo {{RUST_TOOLCHAIN}} doc --no-deps
 
   .doc-private
     .desc Generates documentation
-    .cmd cargo +stable doc --document-private-items
+    .cmd cargo {{RUST_TOOLCHAIN}} doc --no-deps --document-private-items
 
   .doc-open
     .desc Generates documentation and opens in browser
-    .cmd cargo +stable doc --open
+    .cmd cargo {{RUST_TOOLCHAIN}} doc --no-deps --open
 
   .doc-private-open
     .desc Generates documentation and opens in browser
-    .cmd cargo +stable doc --open --document-private-items
+    .cmd cargo {{RUST_TOOLCHAIN}} doc --no-deps --open --document-private-items
 
   .fmt
     .desc Runs code formatter
-    .cmd cargo +nightly fmt
+    .cmd cargo {{RUST_TOOLCHAIN}} fmt
 
   .install
     .desc Builds and installs release version from local sources
-    .cmd cargo +stable install magg --release --path . --force
+    .cmd cargo {{RUST_TOOLCHAIN}} install magg --release --path . --force
 
   .manual
     .desc Builds the manual from its markdown files
@@ -70,12 +80,12 @@
 
   .pedantic
     .desc Runs pedantic linter
-    .cmd cargo {{RUST_TOOLCHAIN}} clippy --all-targets -- -D warnings -W clippy::pedantic -W clippy::nursery
+    .cmd cargo {{RUST_TOOLCHAIN}} clippy --all-targets -- -D warnings -W clippy::pedantic -W clippy::nursery -W clippy::cargo
 
   .readme
     .desc Regenerates README.md file
-    .cmd magg readme docs/README.md
-      - .task cov-badge
+    .cmd magg readme
+    .task cov-badge
 
   .serve
     .desc Serves the manual locally and rebuilds on changes
@@ -88,8 +98,8 @@
 
   .testn
     .desc Runs tests in debug mode
-    .cmd cargo +stable nextest run
+    .cmd cargo {{RUST_TOOLCHAIN}} nextest run
 
   .uninstall
     .desc Uninstalls previously installed local version
-    .cmd cargo +stable uninstall magg
+    .cmd cargo {{RUST_TOOLCHAIN}} uninstall magg

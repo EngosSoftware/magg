@@ -1,5 +1,5 @@
-use crate::errors::*;
-use crate::model::*;
+use crate::errors::{MaggError, Result};
+use crate::model::{GHLabel, GHProject, GHProjectItem};
 use crate::utils;
 use std::fmt::Write;
 
@@ -57,13 +57,13 @@ fn get_projects(verbose: bool, project_owner: &str) -> Result<Vec<GHProject>> {
         r#"--template='{{range .projects}}{{printf "%v ||| %s ||| %v\n" .number .title .closed}}{{end}}'"#,
     ];
     let stdout = utils::execute_command(verbose, "gh", args, ".")?;
-    parse_projects(stdout)
+    parse_projects(&stdout)
 }
 
 /// Parses project details.
-fn parse_projects(input: String) -> Result<Vec<GHProject>> {
+fn parse_projects(input: &str) -> Result<Vec<GHProject>> {
     let mut projects = vec![];
-    let rows = utils::parse_columns(&input, 3)?;
+    let rows = utils::parse_columns(input, 3)?;
     for columns in rows {
         projects.push(GHProject {
             number: columns[0].to_string().parse().unwrap(),
@@ -92,13 +92,13 @@ fn get_project_items(
         r#"--template='{{range .items}}{{printf "%v ||| %s ||| %s ||| %s ||| %s ||| %v\n" .content.number .content.title .content.url .repository .status .labels}}{{end}}'"#,
     ];
     let stdout = utils::execute_command(verbose, "gh", args, ".")?;
-    parse_project_items(stdout)
+    parse_project_items(&stdout)
 }
 
 /// Parses project item details.
-fn parse_project_items(input: String) -> Result<Vec<GHProjectItem>> {
+fn parse_project_items(input: &str) -> Result<Vec<GHProjectItem>> {
     let mut project_items = vec![];
-    let rows = utils::parse_columns(&input, 6)?;
+    let rows = utils::parse_columns(input, 6)?;
     for columns in rows {
         project_items.push(GHProjectItem {
             number: columns[0].to_string().parse().unwrap(),
@@ -118,14 +118,14 @@ fn parse_labels(mut input: &str) -> Vec<GHLabel> {
     if input.is_empty() || input == "<nil>" {
         vec![]
     } else {
-        if input.starts_with("[") {
-            input = input.strip_prefix("[").unwrap();
+        if input.starts_with('[') {
+            input = input.strip_prefix('[').unwrap();
         }
-        if input.ends_with("]") {
-            input = input.strip_suffix("]").unwrap();
+        if input.ends_with(']') {
+            input = input.strip_suffix(']').unwrap();
         }
         input
-            .split(" ")
+            .split(' ')
             .map(GHLabel::from)
             .collect::<Vec<GHLabel>>()
     }
@@ -153,7 +153,7 @@ fn get_report(mut report_items: Vec<GHProjectItem>) -> String {
                 .then(a.number.cmp(&b.number))
         });
         for item in items_in_group {
-            _ = writeln!(&mut output, " - {}", item.url)
+            _ = writeln!(&mut output, " - {}", item.url);
         }
     }
     output

@@ -21,7 +21,6 @@ struct CratesResponse {
 #[derive(Debug, Clone, Deserialize)]
 pub struct Crate {
     pub name: String,
-    pub max_version: String,
     pub description: String,
     pub repository: String,
 }
@@ -76,33 +75,33 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
         if repository.starts_with(GITHUB_PREFIX) {
             let suffix = repository.trim_start_matches(GITHUB_PREFIX);
             let gh_account_name = suffix
-                .split("/")
+                .split('/')
                 .next()
                 .expect("failed to extract GitHub account name from repository name");
             let key = format!("{GITHUB_PREFIX}{gh_account_name}");
             repositories
                 .entry(key)
                 .and_modify(|v| v.push(c.clone()))
-                .or_insert(vec![c]);
+                .or_insert_with(|| vec![c]);
         } else {
-            println!("WARNING: Repository is not on GiHub: {}", repository);
+            println!("WARNING: Repository is not on GiHub: {repository}");
         }
     }
     println!("# Crates");
     for key in repositories.keys() {
-        println!("\n## {}\n", key);
-        let mut crates_md = vec![];
+        println!("\n## {key}\n");
+        let mut markdown_crates = vec![];
         if let Some(mut crates) = repositories.get(key).cloned() {
             crates.sort_by_key(|c| c.name.clone());
             let mut name_width = NAME_TITLE.len();
             let mut version_width = VERSION_TITLE.len();
             let mut description_width = DESCRIPTION_TITLE.len();
             for c in crates {
-                let name_md = format!("[{}]", c.name.replace("-", "\u{2011}"));
+                let name_md = format!("[{}]", c.name.replace('-', "\u{2011}"));
                 let badge_md = format!("[{}-badge]", c.name);
                 let url_md = format!("[{}-url]", c.name);
-                let version_md = format!("[!{}{}]{}", name_md, badge_md, url_md);
-                let description_md = c.description.replace("|", "\\|");
+                let version_md = format!("[!{name_md}{badge_md}]{url_md}");
+                let description_md = c.description.replace('|', "\\|");
                 let crate_md = CrateMD {
                     name: c.name,
                     repository: c.repository,
@@ -121,14 +120,13 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
                 if crate_md.description_md.len() > description_width {
                     description_width = crate_md.description_md.len();
                 }
-                crates_md.push(crate_md);
+                markdown_crates.push(crate_md);
             }
             let name_column_width = name_width + 2;
             let version_column_width = version_width + 2;
             let description_column_width = description_width + 2;
             println!(
-                "|{:name_column_width$}|{:version_column_width$}|{:description_column_width$}|",
-                NAME_TITLE, VERSION_TITLE, DESCRIPTION_TITLE
+                "|{NAME_TITLE:name_column_width$}|{VERSION_TITLE:version_column_width$}|{DESCRIPTION_TITLE:description_column_width$}|",
             );
             println!(
                 "|{}|{}|{}|",
@@ -136,14 +134,14 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
                 "-".repeat(version_column_width),
                 "-".repeat(description_column_width)
             );
-            for c_md in &crates_md {
+            for c_md in &markdown_crates {
                 println!(
                     "| {:name_width$} | {:version_width$} | {:description_width$} |",
                     c_md.name_md, c_md.version_md, c_md.description_md
                 );
             }
             println!();
-            for c_md in crates_md {
+            for c_md in markdown_crates {
                 println!("{}: {}", c_md.name_md, c_md.repository);
                 println!("{}: {URL_SHIELDS_CRATES}{}.svg", c_md.badge_md, c_md.name);
                 println!("{}: {URL_CRATES}{}", c_md.url_md, c_md.name);
@@ -152,15 +150,4 @@ pub fn get_markdown_report(crates: Vec<Crate>) -> String {
         }
     }
     report
-}
-
-#[test]
-fn a() {
-    let c = Crate {
-        name: "sedi".to_string(),
-        max_version: "0.2.0".to_string(),
-        description: "Inplace stream editor".to_string(),
-        repository: "https://github.com/EngosSoftware/sedi.git".to_string(),
-    };
-    println!("{}", get_markdown_report(vec![c]));
 }

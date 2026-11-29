@@ -16,7 +16,7 @@ pub const SEPARATOR_LINE: &str =
 
 pub fn read_file(file_name: impl AsRef<Path>) -> Result<String> {
     let path = file_name.as_ref();
-    std::fs::read_to_string(path).map_err(|e| err_read_file(path, e))
+    std::fs::read_to_string(path).map_err(|e| err_read_file(path, &e))
 }
 
 pub fn write_file(file_name: impl AsRef<Path>, contents: &str) -> Result<()> {

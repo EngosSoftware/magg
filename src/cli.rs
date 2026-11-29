@@ -1,6 +1,6 @@
 use crate::code_of_conduct::get_code_of_conduct;
 use crate::config::load_config;
-use crate::errors::*;
+use crate::errors::MaggError;
 use crate::licenses::{get_apache_license, get_apache_notice, get_mit_license};
 use crate::project_report::get_project_report;
 use crate::utils::SEPARATOR_LINE;
@@ -17,7 +17,7 @@ enum Action {
         /// Scaffolded README file name.
         String,
     ),
-    /// Generate README file for crate in ÐecisionToolkit project.
+    /// Generate README file for crate in `ÐecisionToolkit` project.
     ReadmeForDecisionToolkitCrate(
         /// Name of the file containing the body text of README file.
         String,
@@ -62,6 +62,7 @@ enum Action {
 }
 
 /// Parses CLI argument matches.
+#[expect(clippy::too_many_lines)]
 fn get_matches() -> ArgMatches {
     command!()
         // disable the built-in version flag
@@ -285,9 +286,15 @@ fn get_cli_action() -> Action {
     Action::Nothing
 }
 
+/// Execute requested action.
+///
+/// # Panics
+///
+/// //TODO Get rid of panics.
+#[expect(clippy::too_many_lines)]
 pub fn do_action() {
     // Utility function for building an error message.
-    fn error_message(reason: MaggError) -> Text {
+    fn error_message(reason: &MaggError) -> Text {
         auto()
             .bold()
             .red()
@@ -307,7 +314,7 @@ pub fn do_action() {
                     utils::write_file(output_file, &contents).unwrap();
                 }
                 Err(reason) => {
-                    eprintln!("{}", error_message(reason));
+                    eprintln!("{}", error_message(&reason));
                     std::process::exit(1);
                 }
             }
@@ -318,7 +325,7 @@ pub fn do_action() {
                     utils::write_file(output_file, &contents).unwrap();
                 }
                 Err(reason) => {
-                    eprintln!("{}", error_message(reason));
+                    eprintln!("{}", error_message(&reason));
                     std::process::exit(1);
                 }
             }
@@ -380,16 +387,16 @@ pub fn do_action() {
                 &milestone,
                 &repository,
                 &dir,
-                exclude_commit,
-                exclude_pr,
+                &exclude_commit,
+                &exclude_pr,
             ) {
                 Ok(changelog) => {
                     println!("\nCHANGELOG");
                     println!("{SEPARATOR_LINE}");
-                    println!("{changelog}")
+                    println!("{changelog}");
                 }
                 Err(reason) => {
-                    eprintln!("\n{}", error_message(reason));
+                    eprintln!("\n{}", error_message(&reason));
                     std::process::exit(1);
                 }
             }
@@ -398,10 +405,10 @@ pub fn do_action() {
             // Generates a report of the project.
             match get_project_report(&project_owner, &project_name) {
                 Ok(report) => {
-                    println!("\n{report}")
+                    println!("\n{report}");
                 }
                 Err(reason) => {
-                    eprintln!("\n{}", error_message(reason));
+                    eprintln!("\n{}", error_message(&reason));
                     std::process::exit(1);
                 }
             }

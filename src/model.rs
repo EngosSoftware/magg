@@ -32,7 +32,7 @@ pub struct GHProjectItem {
 }
 
 /// GitHub label.
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Eq)]
 pub enum GHLabel {
     /// Releases.
     Rel,
@@ -57,15 +57,15 @@ pub enum GHLabel {
 impl From<&str> for GHLabel {
     fn from(value: &str) -> Self {
         match value {
-            "g:rel" => GHLabel::Rel,
-            "g:fea" => GHLabel::Fea,
-            "g:imp" => GHLabel::Imp,
-            "g:fix" => GHLabel::Fix,
-            "g:dep" => GHLabel::Dep,
-            "g:doc" => GHLabel::Doc,
-            "g:res" => GHLabel::Res,
-            "g:sec" => GHLabel::Sec,
-            other => GHLabel::Custom(other.to_string()),
+            "g:rel" => Self::Rel,
+            "g:fea" => Self::Fea,
+            "g:imp" => Self::Imp,
+            "g:fix" => Self::Fix,
+            "g:dep" => Self::Dep,
+            "g:doc" => Self::Doc,
+            "g:res" => Self::Res,
+            "g:sec" => Self::Sec,
+            other => Self::Custom(other.to_string()),
         }
     }
 }
@@ -76,15 +76,15 @@ impl Display for GHLabel {
             f,
             "{}",
             match self {
-                GHLabel::Rel => "g:rel - Releases",
-                GHLabel::Fea => "g:fea - New features",
-                GHLabel::Imp => "g:imp - Improvements and refactoring",
-                GHLabel::Fix => "g:fix - Bug fixes",
-                GHLabel::Dep => "g:dep - Dependency upgrades",
-                GHLabel::Doc => "g:doc - Documentation and website updates",
-                GHLabel::Res => "g:res - Research",
-                GHLabel::Sec => "g:sec - Security updates",
-                GHLabel::Custom(other) => other,
+                Self::Rel => "g:rel - Releases",
+                Self::Fea => "g:fea - New features",
+                Self::Imp => "g:imp - Improvements and refactoring",
+                Self::Fix => "g:fix - Bug fixes",
+                Self::Dep => "g:dep - Dependency upgrades",
+                Self::Doc => "g:doc - Documentation and website updates",
+                Self::Res => "g:res - Research",
+                Self::Sec => "g:sec - Security updates",
+                Self::Custom(other) => other,
             }
         )
     }
@@ -97,30 +97,30 @@ impl Debug for GHLabel {
 }
 
 impl GHLabel {
-    pub fn is_group(&self) -> bool {
+    pub const fn is_group(&self) -> bool {
         matches!(
             self,
-            GHLabel::Rel
-                | GHLabel::Fea
-                | GHLabel::Imp
-                | GHLabel::Fix
-                | GHLabel::Dep
-                | GHLabel::Doc
-                | GHLabel::Res
-                | GHLabel::Sec
+            Self::Rel
+                | Self::Fea
+                | Self::Imp
+                | Self::Fix
+                | Self::Dep
+                | Self::Doc
+                | Self::Res
+                | Self::Sec
         )
     }
 
-    pub fn groups() -> Vec<GHLabel> {
+    pub fn groups() -> Vec<Self> {
         vec![
-            GHLabel::Rel,
-            GHLabel::Fea,
-            GHLabel::Imp,
-            GHLabel::Fix,
-            GHLabel::Dep,
-            GHLabel::Doc,
-            GHLabel::Res,
-            GHLabel::Sec,
+            Self::Rel,
+            Self::Fea,
+            Self::Imp,
+            Self::Fix,
+            Self::Dep,
+            Self::Doc,
+            Self::Res,
+            Self::Sec,
         ]
     }
 }

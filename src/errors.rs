@@ -11,20 +11,20 @@ pub type Result<T, E = MaggError> = std::result::Result<T, E>;
 pub struct MaggError(String);
 
 impl std::fmt::Display for MaggError {
-    /// Implementation of [Display](std::fmt::Display) trait for [MaggError].
+    /// Implementation of [Display](std::fmt::Display) trait for [`MaggError`].
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self.0)
     }
 }
 
 impl MaggError {
-    /// Creates a new [MaggError] with specified error message.
+    /// Creates a new [`MaggError`] with specified error message.
     pub fn new(message: impl AsRef<str>) -> Self {
         Self(message.as_ref().to_string())
     }
 }
 
-pub fn err_read_file(file_name: impl AsRef<Path>, reason: impl ToString) -> MaggError {
+pub fn err_read_file(file_name: impl AsRef<Path>, reason: &impl ToString) -> MaggError {
     MaggError::new(format!(
         "failed to read file: {}, with reason: {}",
         file_name.as_ref().display(),

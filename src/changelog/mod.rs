@@ -51,8 +51,9 @@ struct PullRequest {
     commits: Vec<Commit>,
 }
 
-#[allow(clippy::too_many_arguments)]
-#[allow(clippy::cognitive_complexity)]
+#[expect(clippy::too_many_lines)]
+#[expect(clippy::too_many_arguments)]
+#[expect(clippy::cognitive_complexity)]
 pub fn get_changelog(
     verbose: bool,
     start_revision: &str,

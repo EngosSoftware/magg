@@ -24,10 +24,10 @@ antex = "0.2.6"
 clap = { version = "4.6.10", features = ["cargo"] }
 diml = "0.2.1"
 regex = "1.13.2"
-reqwest = { version = "0.13.5", features = ["blocking", "json"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json"] }
 serde = { version = "1.0.229", features = ["derive"] }
 time = "0.3.55"
-toml = "1.2.0"
+toml = "1.2.3"
 
 [dev-dependencies]
 cli-assert = "0.1.13"

@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn short() {
-    let expected = r#"Opinionated tools for Rust devs
+    let expected = r"Opinionated tools for Rust devs
 
 Usage: magg||EXE|| [COMMAND]
 
@@ -20,7 +20,7 @@ Commands:
 Options:
   -V, --version  Print version
   -h, --help     Print help
-"#;
+";
     cli_assert::command!()
         .arg("-h")
         .code(0)
